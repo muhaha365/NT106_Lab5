@@ -1,0 +1,138 @@
+﻿namespace Lab05_25521049
+{
+    partial class Bai2
+    {
+        /// <summary>
+        /// Required designer variable.
+        /// </summary>
+        private System.ComponentModel.IContainer components = null;
+
+        /// <summary>
+        /// Clean up any resources being used.
+        /// </summary>
+        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && (components != null))
+            {
+                components.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+
+        #region Windows Form Designer generated code
+
+        /// <summary>
+        /// Required method for Designer support - do not modify
+        /// the contents of this method with the code editor.
+        /// </summary>
+        private void InitializeComponent()
+        {
+            this.btn_load = new System.Windows.Forms.Button();
+            this.tb_email = new System.Windows.Forms.TextBox();
+            this.tb_password = new System.Windows.Forms.TextBox();
+            this.lv_mail = new System.Windows.Forms.ListView();
+            this.label1 = new System.Windows.Forms.Label();
+            this.label2 = new System.Windows.Forms.Label();
+            this.lbl_total = new System.Windows.Forms.Label();
+            this.lbl_recent = new System.Windows.Forms.Label();
+            this.SuspendLayout();
+            // 
+            // btn_load
+            // 
+            this.btn_load.Location = new System.Drawing.Point(655, 25);
+            this.btn_load.Name = "btn_load";
+            this.btn_load.Size = new System.Drawing.Size(87, 69);
+            this.btn_load.TabIndex = 0;
+            this.btn_load.Text = "Login";
+            this.btn_load.UseVisualStyleBackColor = true;
+            // 
+            // tb_email
+            // 
+            this.tb_email.Location = new System.Drawing.Point(120, 25);
+            this.tb_email.Name = "tb_email";
+            this.tb_email.Size = new System.Drawing.Size(387, 22);
+            this.tb_email.TabIndex = 1;
+            // 
+            // tb_password
+            // 
+            this.tb_password.Location = new System.Drawing.Point(120, 72);
+            this.tb_password.Name = "tb_password";
+            this.tb_password.Size = new System.Drawing.Size(387, 22);
+            this.tb_password.TabIndex = 2;
+            // 
+            // lv_mail
+            // 
+            this.lv_mail.HideSelection = false;
+            this.lv_mail.Location = new System.Drawing.Point(46, 140);
+            this.lv_mail.Name = "lv_mail";
+            this.lv_mail.Size = new System.Drawing.Size(717, 290);
+            this.lv_mail.TabIndex = 3;
+            this.lv_mail.UseCompatibleStateImageBehavior = false;
+            // 
+            // label1
+            // 
+            this.label1.AutoSize = true;
+            this.label1.Location = new System.Drawing.Point(47, 28);
+            this.label1.Name = "label1";
+            this.label1.Size = new System.Drawing.Size(41, 16);
+            this.label1.TabIndex = 4;
+            this.label1.Text = "Email";
+            // 
+            // label2
+            // 
+            this.label2.AutoSize = true;
+            this.label2.Location = new System.Drawing.Point(47, 78);
+            this.label2.Name = "label2";
+            this.label2.Size = new System.Drawing.Size(67, 16);
+            this.label2.TabIndex = 5;
+            this.label2.Text = "Password";
+            // 
+            // lbl_total
+            // 
+            this.lbl_total.AutoSize = true;
+            this.lbl_total.Location = new System.Drawing.Point(47, 110);
+            this.lbl_total.Name = "lbl_total";
+            this.lbl_total.Size = new System.Drawing.Size(51, 16);
+            this.lbl_total.TabIndex = 6;
+            this.lbl_total.Text = "Total: 0";
+            // 
+            // lbl_recent
+            //
+            this.lbl_recent.AutoSize = true;
+            this.lbl_recent.Location = new System.Drawing.Point(180, 110);
+            this.lbl_recent.Name = "lbl_recent";
+            this.lbl_recent.Text = "Recent: 0";
+            //
+            // Bai2
+            // 
+            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.ClientSize = new System.Drawing.Size(800, 450);
+            this.Controls.Add(this.lbl_recent);
+            this.Controls.Add(this.lbl_total);
+            this.Controls.Add(this.label2);
+            this.Controls.Add(this.label1);
+            this.Controls.Add(this.lv_mail);
+            this.Controls.Add(this.tb_password);
+            this.Controls.Add(this.tb_email);
+            this.Controls.Add(this.btn_load);
+            this.Name = "Bai2";
+            this.Text = "Bai2";
+            this.ResumeLayout(false);
+            this.PerformLayout();
+
+        }
+
+        #endregion
+
+        private System.Windows.Forms.Button btn_load;
+        private System.Windows.Forms.TextBox tb_email;
+        private System.Windows.Forms.TextBox tb_password;
+        private System.Windows.Forms.ListView lv_mail;
+        private System.Windows.Forms.Label label1;
+        private System.Windows.Forms.Label label2;
+        private System.Windows.Forms.Label lbl_total;
+        private System.Windows.Forms.Label lbl_recent;
+    }
+}
