@@ -1,260 +1,154 @@
-using System;
-using System.Collections.Generic;
-using System.Threading;
-using System.Threading.Tasks;
+﻿using System;
+using System.Net;
+using System.Net.Mail;
+using System.Text;
 using System.Windows.Forms;
+using MailKit;
+using MailKit.Net.Imap;
+using MailKit.Security;
+using MimeKit.Text;
 
 namespace Lab05_25521049
 {
     public partial class Bai3 : Form
     {
-        private readonly Bai3MailService mailService = new Bai3MailService();
-        private string sessionEmail;
-        private string sessionPassword;
-        private string replyMessageId;
-        private bool busy;
-        private bool closing;
-        private CancellationTokenSource operationCancellation;
-
         public Bai3()
         {
             InitializeComponent();
-            tabs.SelectedIndexChanged += (sender, e) => UpdateControls();
-            UpdateControls();
+            SetLoggedIn(false);
         }
 
-        private void UpdateControls()
+        private void SetLoggedIn(bool loggedIn)
         {
-            bool loggedIn = sessionEmail != null;
-            tb_email.Enabled = !loggedIn && !busy;
-            tb_password.Enabled = !loggedIn && !busy;
-            btn_login.Enabled = !loggedIn && !busy;
-            btn_logout.Enabled = loggedIn && !busy;
-            btn_refresh.Enabled = loggedIn && !busy;
-            btn_reply.Enabled = loggedIn && !busy && lv_mail.SelectedItems.Count == 1;
-            composeLayout.Enabled = loggedIn && !busy;
-            tb_to.Enabled = loggedIn && !busy;
-            tb_subject.Enabled = loggedIn && !busy;
-            rtb_compose.Enabled = loggedIn && !busy;
-            btn_send.Enabled = loggedIn && !busy;
-            btn_new.Enabled = loggedIn && !busy;
-            lv_mail.Enabled = loggedIn && !busy;
-            AcceptButton = loggedIn ? null : btn_login;
-            UseWaitCursor = busy;
+            tb_email.Enabled = !loggedIn;
+            tb_password.Enabled = !loggedIn;
+            btn_logout.Enabled = loggedIn;
+            btn_login.Text = loggedIn ? "Tải lại" : "Đăng nhập";
+            tabs.Enabled = loggedIn;
         }
 
-        // Mot thao tac mang tai mot thoi diem; huy khi dong form/qua thoi gian.
-        private async Task RunOperationAsync(string status, Func<CancellationToken, Task> action,
-            bool sending = false)
+        // Nhận thư giống Bài 2; nút này cũng dùng để tải lại hộp thư.
+        private async void btn_login_Click(object sender, EventArgs e)
         {
-            if (busy || closing) return;
-            busy = true;
-            operationCancellation = new CancellationTokenSource(TimeSpan.FromSeconds(60));
-            lbl_status.Text = status;
-            UpdateControls();
+            if (string.IsNullOrWhiteSpace(tb_email.Text) || tb_password.Text == "")
+            {
+                MessageBox.Show("Vui lòng nhập email và mật khẩu.");
+                return;
+            }
+
+            Enabled = false;
+            lv_mail.Items.Clear();
+            rtb_preview.Clear();
+            lbl_total.Text = "Tổng số thư: 0";
             try
             {
-                await action(operationCancellation.Token);
-            }
-            catch (OperationCanceledException)
-            {
-                if (!closing)
-                    ShowError(sending
-                        ? "Gửi thư quá thời gian chờ. Hãy kiểm tra hộp thư người nhận trước khi gửi lại. Bản nháp được giữ nguyên."
-                        : "Thao tác quá thời gian chờ. Hãy kiểm tra MDaemon rồi thử lại.");
-            }
-            catch (MailKit.Security.AuthenticationException)
-            {
-                if (!closing)
-                    ShowError("Đăng nhập không thành công. Kiểm tra email đầy đủ, mật khẩu và trạng thái tài khoản MDaemon.");
+                using (var client = new ImapClient())
+                {
+                    client.Timeout = 15000;
+                    await client.ConnectAsync("127.0.0.1", 143, SecureSocketOptions.None);
+                    await client.AuthenticateAsync(tb_email.Text.Trim(), tb_password.Text);
+                    var inbox = client.Inbox;
+                    await inbox.OpenAsync(FolderAccess.ReadOnly);
+
+                    for (int i = 0; i < inbox.Count; i++)
+                    {
+                        using (var message = await inbox.GetMessageAsync(i))
+                        {
+                            if (IsDisposed) return;
+                            var item = new ListViewItem(message.Subject ?? "(Không có tiêu đề)");
+                            item.SubItems.Add(message.From.ToString());
+                            item.SubItems.Add(message.Date.ToLocalTime().ToString("dd/MM/yyyy HH:mm"));
+
+                            // Tag giữ nội dung để hiển thị khi chọn dòng.
+                            string body = message.TextBody;
+                            if (body == null && message.HtmlBody != null)
+                                body = new HtmlToText().Convert(message.HtmlBody);
+                            item.Tag = body ?? "(Thư không có nội dung văn bản)";
+                            lv_mail.Items.Add(item);
+                        }
+                    }
+                    await client.DisconnectAsync(true);
+                }
+                if (IsDisposed) return;
+                lbl_total.Text = "Tổng số thư: " + lv_mail.Items.Count;
+                SetLoggedIn(true);
             }
             catch (Exception ex)
             {
-                if (!closing)
-                    ShowError((sending ? "Không xác nhận được việc gửi thư. Bản nháp được giữ nguyên. "
-                        + "Nếu kết nối bị ngắt, hãy kiểm tra người nhận trước khi gửi lại.\n" : "Không tải được hộp thư.\n")
-                        + ex.Message);
+                if (!IsDisposed)
+                {
+                    lv_mail.Items.Clear();
+                    rtb_preview.Clear();
+                    MessageBox.Show("Không tải được thư: " + ex.Message);
+                }
             }
             finally
             {
-                operationCancellation.Dispose();
-                operationCancellation = null;
-                busy = false;
-                if (!closing && !IsDisposed) UpdateControls();
+                if (!IsDisposed) Enabled = true;
             }
-        }
-
-        private void ShowError(string message)
-        {
-            lbl_status.Text = message.Replace('\n', ' ');
-            MessageBox.Show(this, message, "Bài 3 - Email Client",
-                MessageBoxButtons.OK, MessageBoxIcon.Warning);
-        }
-
-        private async void btn_login_Click(object sender, EventArgs e)
-        {
-            string email = tb_email.Text.Trim();
-            string password = tb_password.Text;
-            if (!Bai3MailService.IsValidEmail(email) || string.IsNullOrEmpty(password))
-            {
-                ShowError("Nhập email đầy đủ (ví dụ longnguyen@25521049.nt106) và mật khẩu.");
-                return;
-            }
-            await RunOperationAsync("Đang đăng nhập và tải hộp thư...", async token =>
-            {
-                var messages = await mailService.ReadInboxAsync(email, password, token);
-                if (closing) return;
-                sessionEmail = email;
-                sessionPassword = password;
-                tb_password.Clear();
-                lbl_account.Text = "Đang đăng nhập: " + email;
-                DisplayInbox(messages);
-            });
-        }
-
-        private async void btn_refresh_Click(object sender, EventArgs e)
-        {
-            if (sessionEmail == null) return;
-            await RunOperationAsync("Đang cập nhật hộp thư...", async token =>
-            {
-                var messages = await mailService.ReadInboxAsync(sessionEmail, sessionPassword, token);
-                if (!closing) DisplayInbox(messages);
-            });
-        }
-
-        private void DisplayInbox(List<Bai3Email> messages)
-        {
-            lv_mail.BeginUpdate();
-            try
-            {
-                lv_mail.Items.Clear();
-                rtb_preview.Clear();
-                foreach (var message in messages)
-                {
-                    var item = new ListViewItem(message.Subject) { Tag = message };
-                    item.SubItems.Add(message.From);
-                    item.SubItems.Add(message.DisplayDate);
-                    lv_mail.Items.Add(item);
-                }
-            }
-            finally { lv_mail.EndUpdate(); }
-            lbl_total.Text = "Hộp thư đến · " + messages.Count + " thư";
-            lbl_status.Text = messages.Count == 0 ? "Hộp thư đến đang trống."
-                : "Đã tải " + messages.Count + " thư. Chọn một thư để đọc.";
         }
 
         private void lv_mail_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (lv_mail.SelectedItems.Count == 0)
-                rtb_preview.Clear();
-            else
-            {
-                var message = (Bai3Email)lv_mail.SelectedItems[0].Tag;
-                rtb_preview.Text = "Tiêu đề: " + message.Subject
-                    + "\nTừ: " + message.From + "\nĐến: " + message.To
-                    + "\nThời gian: " + message.DisplayDate + "\n\n" + message.Body;
-            }
-            UpdateControls();
+            rtb_preview.Clear();
+            if (lv_mail.SelectedItems.Count > 0)
+                rtb_preview.Text = (string)lv_mail.SelectedItems[0].Tag;
         }
 
+        // Gửi thư bằng System.Net.Mail giống Bài 1.
         private async void btn_send_Click(object sender, EventArgs e)
         {
-            if (sessionEmail == null || busy) return;
-            string recipient = tb_to.Text.Trim();
-            string subject = tb_subject.Text.Trim();
-            string body = rtb_compose.Text;
-            if (!Bai3MailService.IsValidEmail(recipient))
+            if (string.IsNullOrWhiteSpace(tb_to.Text) ||
+                string.IsNullOrWhiteSpace(tb_subject.Text) ||
+                string.IsNullOrWhiteSpace(rtb_compose.Text))
             {
-                ShowError("Nhập một địa chỉ email người nhận hợp lệ.");
-                tb_to.Focus();
+                MessageBox.Show("Vui lòng nhập người nhận, tiêu đề và nội dung.");
                 return;
             }
-            if (string.IsNullOrWhiteSpace(subject) || string.IsNullOrWhiteSpace(body))
+
+            Enabled = false;
+            try
             {
-                ShowError("Vui lòng nhập tiêu đề và nội dung thư.");
-                return;
+                using (var message = new MailMessage())
+                using (var client = new SmtpClient("127.0.0.1", 25))
+                {
+                    message.From = new MailAddress(tb_email.Text.Trim());
+                    message.To.Add(new MailAddress(tb_to.Text.Trim()));
+                    message.Subject = tb_subject.Text.Trim();
+                    message.Body = rtb_compose.Text;
+                    message.IsBodyHtml = false;
+                    message.SubjectEncoding = Encoding.UTF8;
+                    message.BodyEncoding = Encoding.UTF8;
+
+                    client.EnableSsl = false;
+                    client.UseDefaultCredentials = false;
+                    client.Credentials = new NetworkCredential(tb_email.Text.Trim(), tb_password.Text);
+                    await client.SendMailAsync(message);
+                }
+                if (IsDisposed) return;
+                MessageBox.Show("Gửi thư thành công.");
             }
-            await RunOperationAsync("Đang gửi thư...", async token =>
+            catch (Exception ex)
             {
-                await mailService.SendAsync(sessionEmail, sessionPassword, recipient,
-                    subject, body, replyMessageId, token);
-                if (closing) return;
-                ClearDraft();
-                lbl_status.Text = "MDaemon đã chấp nhận thư gửi đến " + recipient + ".";
-                MessageBox.Show(this, "MDaemon đã chấp nhận thư. Hãy kiểm tra hộp thư người nhận.",
-                    "Gửi thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }, true);
-        }
-
-        private bool CanDiscardDraft()
-        {
-            return (string.IsNullOrWhiteSpace(tb_to.Text)
-                && string.IsNullOrWhiteSpace(tb_subject.Text)
-                && string.IsNullOrWhiteSpace(rtb_compose.Text))
-                || MessageBox.Show(this, "Bỏ nội dung thư đang soạn?", "Bản nháp chưa gửi",
-                    MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
-        }
-
-        private void ClearDraft()
-        {
-            tb_to.Clear();
-            tb_subject.Clear();
-            rtb_compose.Clear();
-            replyMessageId = null;
-        }
-
-        private void btn_new_Click(object sender, EventArgs e)
-        {
-            if (!CanDiscardDraft()) return;
-            ClearDraft();
-            tb_to.Focus();
-        }
-
-        private void btn_reply_Click(object sender, EventArgs e)
-        {
-            if (lv_mail.SelectedItems.Count == 0) return;
-            var message = (Bai3Email)lv_mail.SelectedItems[0].Tag;
-            if (!Bai3MailService.IsValidEmail(message.ReplyTo))
-            {
-                ShowError("Thư này không có địa chỉ trả lời hợp lệ.");
-                return;
+                if (!IsDisposed) MessageBox.Show("Không gửi được thư: " + ex.Message);
             }
-            if (!CanDiscardDraft()) return;
-            ClearDraft();
-            tb_to.Text = message.ReplyTo;
-            tb_subject.Text = message.Subject.StartsWith("Re:", StringComparison.OrdinalIgnoreCase)
-                ? message.Subject : "Re: " + message.Subject;
-            replyMessageId = message.MessageId;
-            tabs.SelectedTab = tab_compose;
-            rtb_compose.Focus();
+            finally
+            {
+                if (!IsDisposed) Enabled = true;
+            }
         }
 
         private void btn_logout_Click(object sender, EventArgs e)
         {
-            if (busy || !CanDiscardDraft()) return;
-            sessionEmail = null;
-            sessionPassword = null;
             tb_password.Clear();
             lv_mail.Items.Clear();
             rtb_preview.Clear();
-            ClearDraft();
-            lbl_account.Text = "Chưa đăng nhập";
-            lbl_total.Text = "Hộp thư đến · 0 thư";
-            lbl_status.Text = "Đã đăng xuất. Bạn có thể đăng nhập bằng tài khoản khác.";
+            tb_to.Clear();
+            tb_subject.Clear();
+            rtb_compose.Clear();
+            lbl_total.Text = "Tổng số thư: 0";
             tabs.SelectedTab = tab_read;
-            UpdateControls();
-            tb_password.Focus();
-        }
-
-        protected override void OnFormClosing(FormClosingEventArgs e)
-        {
-            if (!busy && !CanDiscardDraft()) e.Cancel = true;
-            base.OnFormClosing(e);
-            if (e.Cancel) return;
-            closing = true;
-            if (operationCancellation != null) operationCancellation.Cancel();
-            sessionEmail = null;
-            sessionPassword = null;
+            SetLoggedIn(false);
         }
     }
 }

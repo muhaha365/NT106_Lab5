@@ -1,6 +1,6 @@
 # Bàn giao session Lab 5 Lập trình mạng căn bản
 
-Cập nhật theo session đến ngày 02/12/2026. Người dùng đang làm Lab 5 môn NT106 về gửi và nhận email trong C#. Đã thiết lập MDaemon, sử dụng Outlook, thực hành SMTP/IMAP qua Telnet, thực hiện Bài 1 và Bài 2. Bài 3 đã được assistant triển khai trực tiếp trong project và kiểm tra. Tài liệu này dùng để tiếp tục ở session mới; không chứa mật khẩu.
+Cập nhật theo session đến ngày 02/12/2026. Người dùng đang làm Lab 5 môn NT106 về gửi và nhận email trong C#. Đã thiết lập MDaemon, sử dụng Outlook, thực hành SMTP/IMAP qua Telnet, thực hiện Bài 1 và Bài 2. Bài 3 đã được triển khai, sau đó Bài 2 và Bài 3 được rút gọn theo yêu cầu mới của người dùng ngày 02/12/2026. Tài liệu này dùng để tiếp tục ở session mới; không chứa mật khẩu.
 
 ## Bắt đầu session mới
 
@@ -9,7 +9,7 @@ Cập nhật theo session đến ngày 02/12/2026. Người dùng đang làm Lab
 3. Nếu người dùng cần chạy thử, mở solution, đảm bảo MDaemon chạy, nhấn F5 và chọn Bài 3 trên form `Lab5`.
 4. Nếu chuẩn bị báo cáo, cần người dùng kiểm tra gửi/nhận giữa các tài khoản trên giao diện và chụp màn hình. Chưa tạo báo cáo hoặc đóng gói bài nộp trong session này.
 
-Người dùng trao đổi bằng tiếng Việt, muốn hướng dẫn từng bước phù hợp sinh viên khi hỏi “hướng dẫn”; riêng Bài 3 đã yêu cầu assistant làm trực tiếp. Giữ cấu trúc và các bài người dùng đã viết khi tiếp tục sửa code.
+Người dùng trao đổi bằng tiếng Việt, muốn hướng dẫn từng bước phù hợp sinh viên khi hỏi “hướng dẫn”; riêng Bài 3 đã yêu cầu assistant làm trực tiếp. Ưu tiên code ngắn, dễ hiểu theo PDF. Không tự thêm tính năng hoặc lớp dịch vụ phức tạp. Bài 1 chỉ sửa khi thực sự cần thiết.
 
 ## Workspace và tài liệu gốc
 
@@ -98,85 +98,81 @@ a7 LOGOUT
 
 Thay email, mật khẩu và số thứ tự thư bằng giá trị thực tế. IMAP `LOGIN` này không yêu cầu tự mã hóa Base64. Chỉ FETCH khi Inbox có thư.
 
-## Trạng thái code hiện tại
+## Yêu cầu mới nhất và trạng thái code
 
-Các đường dẫn sau tương đối với workspace:
+Người dùng đã tự paste code Bài 1, Bài 2 và chạy thử. Sau đó yêu cầu:
 
-| File | Vai trò |
-| --- | --- |
-| `Lab05_25521049\Program.cs` | Khởi động `Application.Run(new Lab5())` |
-| `Lab05_25521049\Lab5.cs` và `.Designer.cs` | Form điều hướng, ba nút mở `Bai1`, `Bai2`, `Bai3` |
-| `Lab05_25521049\Bai1.cs` và `.Designer.cs` | Form gửi thư đã được người dùng làm theo hướng dẫn |
-| `Lab05_25521049\Bai2.cs` và `.Designer.cs` | Form đọc thư đã có trong project |
-| `Lab05_25521049\Bai3.cs` | Trạng thái đăng nhập và các sự kiện của email client |
-| `Lab05_25521049\Bai3.Designer.cs` | Giao diện email client với danh sách thư và hai tab |
-| `Lab05_25521049\Bai3MailService.cs` | Dữ liệu thư và các thao tác IMAP/SMTP |
-| `Lab05_25521049\packages.config` | Các dependency đã cài, gồm MailKit 5.0.0 và MimeKit.Core 5.0.0 |
+- Bài 1 gần như giữ nguyên; kiểm tra luồng cơ bản và khác biệt với PDF.
+- Bài 2 chỉ cần giống PDF, không cần hiển thị nội dung thư.
+- Bài 3 đơn giản như ghép phần gửi của Bài 1 với phần nhận của Bài 2.
+- Giữ chức năng cốt lõi, code ngắn và dễ hiểu; không tự bổ sung tính năng phức tạp.
+
+Đã đối chiếu trang 11–14 và xem hình giao diện trang 13 trong PDF gốc. Bài 2 có danh sách ba cột, Total và Recent. Bài 3 yêu cầu đăng nhập, duyệt mail, gửi mail đơn giản; không bắt buộc trả lời thư hay quản lý bản nháp.
 
 ### Bài 1
 
-Người dùng đã xác nhận hoàn thành. Form `Bai1` có `tb_from`, `tb_password`, `tb_to`, `tb_subject`, `rtb_body`, `btn_send`. Dùng `System.Net.Mail.SmtpClient`, `127.0.0.1:25`, `EnableSsl = false`, `NetworkCredential`, `SendMailAsync`. Có kiểm tra trường trống/định dạng email, UTF-8 và xử lý lỗi. Nội dung gửi là văn bản thường.
+- Giữ nguyên xử lý gửi trong `Lab05_25521049/Bai1.cs`.
+- Chỉ bỏ các `using` thừa và thêm `UseSystemPasswordChar = true` ở Designer để che mật khẩu.
+- Gửi qua `System.Net.Mail.SmtpClient`, `127.0.0.1:25`, `NetworkCredential`.
+- Khác mẫu PDF: dùng `SendMailAsync` thay `Send`, `IsBodyHtml = false` thay `true`, thêm UTF-8, kiểm tra đầu vào và thông báo lỗi/thành công. Đây là các khác biệt được giữ có chủ ý; ô nội dung đang dùng để soạn văn bản thường.
+- Mật khẩu không Trim để giữ nguyên ký tự người dùng nhập.
 
 ### Bài 2
 
-Code hiện có dùng MailKit để đăng nhập IMAP `127.0.0.1:143`, `SecureSocketOptions.None`, mở Inbox chỉ đọc, tìm UID bằng `SearchQuery.All`, tải từng thư và hiển thị ba cột ListView. Nội dung được lưu trong `ListViewItem.Tag` để chọn dòng và đọc ngay. Thư HTML được chuyển thành văn bản bằng `HtmlToText`. Giao diện dùng `tb_email`, `tb_password`, `btn_load`, `lbl_total`, `lv_mail`, `rtb_body`.
+- `Bai2.cs` còn constructor thiết lập ListView và một sự kiện `btn_load_Click`.
+- Các bước: kết nối IMAP → đăng nhập → mở Inbox chỉ đọc → vòng `for` lấy từng thư theo chỉ số như PDF → thêm ba cột → ngắt kết nối.
+- Dùng `await` để chờ mạng mà không đứng giao diện; tạm khóa form trong lúc tải. `try/catch/finally` báo lỗi và mở lại form.
+- Designer đã bỏ ô nội dung và nhãn nội dung, mở rộng danh sách thư, thêm `Recent` như hình PDF.
+- Không còn `SearchQuery`, UID, lưu nội dung vào `Tag`, chuyển HTML hay sự kiện chọn thư.
+- `Recent` là giá trị IMAP `inbox.Recent`, không phải tổng số thư chưa đọc.
 
 ### Bài 3
 
-Đã triển khai trực tiếp theo yêu cầu “bây giờ bạn làm bài 3 cho tôi”. Có:
+- Toàn bộ xử lý nằm trong `Bai3.cs`; giao diện trong `Bai3.Designer.cs`.
+- Đã xóa `Bai3MailService.cs` và bỏ khai báo Compile tương ứng khỏi csproj.
+- Giao diện đơn giản: email, mật khẩu, Đăng nhập/Tải lại, Đăng xuất, tab Hộp thư đến, tab Gửi thư.
+- `SetLoggedIn(bool)` bật/tắt các ô đăng nhập và các tab. Khi đăng nhập thành công, ô email/mật khẩu được khóa; nút Đăng nhập đổi thành Tải lại.
+- `btn_login_Click`: nhận thư tương tự Bài 2. Thêm nội dung văn bản vào `ListViewItem.Tag`; thư chỉ có HTML được đổi thành text bằng `HtmlToText`.
+- `lv_mail_SelectedIndexChanged`: lấy nội dung từ `Tag` để hiện vào ô đọc thư.
+- `btn_send_Click`: dùng `System.Net.Mail.SmtpClient` giống Bài 1, lấy người gửi và mật khẩu từ phần đăng nhập. Kiểm tra ô trống; `MailAddress` kiểm tra địa chỉ, lỗi được báo bằng MessageBox.
+- `btn_logout_Click`: xóa mật khẩu, danh sách thư, nội dung đọc và các ô soạn; khóa tab gửi/đọc.
+- Đã bỏ trả lời thư, header threading, soạn mới, hỏi bỏ bản nháp, lớp dữ liệu/dịch vụ, bộ chạy tác vụ chung, cancellation token, thanh trạng thái và SplitContainer.
+- Mật khẩu chỉ nằm trong ô nhập được che, không ghi xuống đĩa. Nội dung soạn được giữ sau gửi để người dùng dễ xem lại; đăng xuất sẽ xóa nội dung đó.
+- Vẫn có xử lý lỗi, khóa thao tác khi đang chạy mạng, kiểm tra form đã đóng trước khi cập nhật giao diện sau khi tải/gửi.
 
-- Đăng nhập và tải Inbox; đăng xuất để chuyển tài khoản.
-- ListView gồm tiêu đề, người gửi, thời gian; chọn thư để đọc.
-- Nút tải lại hộp thư, số lượng thư và trạng thái thao tác.
-- Tab soạn thư: một người nhận, tiêu đề, nội dung, gửi thư và soạn mới.
-- Nút trả lời: điền người nhận/tiêu đề và thiết lập `In-Reply-To`, `References`.
-- Kiểm tra dữ liệu nhập; giữ bản nháp khi gửi thất bại; hỏi trước khi bỏ bản nháp.
-- Thao tác mạng bất đồng bộ, không cho thao tác mạng chồng nhau, hủy khi đóng form và giới hạn thời gian chờ.
-- Không ghi mật khẩu xuống đĩa; xóa ô mật khẩu sau đăng nhập và bỏ tham chiếu thông tin phiên khi đăng xuất/đóng form.
+`Program.cs` và form điều hướng `Lab5` giữ nguyên. Vẫn dùng .NET Framework 4.7.2, MailKit 5.0.0, MimeKit.Core 5.0.0; không thêm dependency.
 
-Chi tiết kỹ thuật cần giữ khi sửa:
+## Build và kiểm tra bản rút gọn
 
-- `Bai3MailService` có host/port mặc định localhost và có thể truyền port khác để kiểm tra với server giả lập.
-- Đọc toàn bộ thư rồi lưu DTO `Bai3Email` với các chuỗi cần hiển thị; không giữ `MimeMessage` hoặc kết nối lâu dài. Mỗi lần tải lại tạo kết nối mới.
-- SMTP dùng API MailKit **5.0**: `client.SendAsync(new SendRequest(message), token)`, kiểm tra `AcceptedRecipients`/`RejectedRecipients`. Không thay bằng mẫu API phiên bản cũ mà chưa đối chiếu thư viện.
-- Sau khi SMTP đã chấp nhận DATA, đóng kết nối bằng Dispose; tránh báo gửi thất bại chỉ vì lỗi QUIT sau khi thư đã được chấp nhận.
-- Trong `UpdateControls`, các ô/nút soạn thư được bật/tắt trực tiếp theo trạng thái phiên và busy; chuyển tab cũng gọi cập nhật. Đã kiểm tra nút gửi bị khóa trước đăng nhập và sau đăng xuất.
-- Giao diện SplitContainer cần giữ thứ tự khởi tạo/SuspendLayout/ResumeLayout để không tái phát lỗi `SplitterDistance must be between Panel1MinSize and Width - Panel2MinSize`.
-- Đã thêm ba file Bài 3 vào csproj và nối `button3.Click` tới `button3_Click` trong form `Lab5`.
-
-Phạm vi Bài 3 hiện tại: email client đơn giản cho lab, nội dung văn bản; HTML chuyển thành text. Chưa có xử lý đính kèm, quản lý nhiều thư mục, tự lưu bản sao vào Sent hoặc lưu tài khoản qua lần mở ứng dụng. Các chức năng này chưa được người dùng yêu cầu. Tải toàn bộ thư phù hợp hộp thư nhỏ của lab.
-
-## Build và kiểm tra đã thực hiện
-
-Build Debug thành công bằng MSBuild đã cài:
+Build Debug thành công bằng:
 
 ```powershell
 & 'C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\MSBuild\Current\Bin\MSBuild.exe' 'Lab05_25521049\Lab05_25521049.csproj' /t:Build /p:Configuration=Debug /v:minimal /nologo
 ```
 
-Chạy lệnh từ workspace. File thực thi nằm ở `Lab05_25521049\bin\Debug\Lab05_25521049.exe`.
+Đã kiểm tra:
 
-Các kiểm tra cuối cùng đều qua:
+- Bài 2 không còn ô nội dung, ListView có ba cột; đăng nhập MDaemon thật và tải lại thành công, đọc 6 thư tại thời điểm kiểm tra.
+- Bài 3 đăng nhập MDaemon thật, tải Inbox, chọn thư có nội dung, tải lại thành công.
+- Gửi bị khóa trước đăng nhập và sau đăng xuất; được bật sau đăng nhập. Đăng xuất xóa mật khẩu và dữ liệu hộp thư.
+- Bài 1 và Bài 3 gửi thành công qua SMTP giả lập trên loopback; kiểm tra người gửi/nhận và tiếng Việt trong tiêu đề/nội dung.
+- SMTP từ chối người nhận: Bài 3 báo lỗi và giữ nội dung đang soạn.
+- Bài 1 che mật khẩu. Đã render giao diện Bài 2 và hai tab của Bài 3.
 
-- Kiểm tra địa chỉ email hợp lệ và loại bỏ đầu vào sai, danh sách nhiều địa chỉ, chuỗi xuống dòng.
-- Gửi SMTP tới server giả lập trên loopback: kiểm tra nội dung tiếng Việt, người gửi/nhận và header trả lời.
-- Server giả lập từ chối người nhận hoặc mật khẩu sai phải báo lỗi; hủy thao tác được hỗ trợ.
-- Khởi tạo/render form và kiểm tra bố cục ở kích thước tối thiểu.
-- Đăng nhập **MDaemon thật** bằng tài khoản chính, đọc được **6 thư tại thời điểm kiểm tra**; số lượng này không phải giá trị cố định.
-- Chọn thư hiển thị nội dung, chuẩn bị trả lời, tải lại Inbox, đăng xuất xóa dữ liệu phiên và khóa chức năng gửi.
+Test harness tạm: `C:\Users\longlong\AppData\Local\Temp\lab05-simple-check`. Harness dùng bản sao source, chỉ đổi SMTP sang port 25252 và thay MessageBox bằng hàm ghi nhận thông báo để kiểm tra tự động, tránh vướng hộp thoại modal. IMAP vẫn đọc MDaemon thật ở port 143. Không thêm harness vào project. Harness đọc mật khẩu từ `note.ini`, không in hoặc sao chép giá trị đó vào báo cáo.
 
-Không gửi thư thử vào hộp thư thật bằng công cụ trong giai đoạn kiểm tra Bài 3. Phần SMTP đã kiểm tra qua server giả lập; việc xác nhận gửi/nhận đầu cuối trên MDaemon qua giao diện vẫn là bước người dùng có thể làm khi chạy thử.
+Trong lúc kiểm tra, Bài 3 và Designer từng bị ghi lại thành bản cũ từ bên ngoài. Đã lưu bản bị ghi lại ở `lab05-simple-check/before-restore`, khôi phục bản rút gọn, đối chiếu cả sáu file code/Designer với source đã kiểm tra và build thành công lần cuối. Nếu Visual Studio hỏi reload file thay đổi bên ngoài, chọn Reload để tránh lưu đè lại bản cũ.
 
-Test harness và ảnh render tạm nằm ở `C:\Users\longlong\AppData\Local\Temp\lab05-bai3-check` (`SmokeTests.cs`, `SmokeTests.exe`, `Bai3-preview.png`). Đây là file tạm, không được thêm vào project và có thể bị hệ thống dọn. Test harness đọc thông tin đăng nhập từ `note.ini`; không sao chép thông tin nhạy cảm ra báo cáo.
+Không gửi thư thử vào hộp thư thật trong session rút gọn. Việc gửi/nhận đầu cuối trên MDaemon qua giao diện vẫn cần chạy thử trực tiếp. Test harness cũ trong `lab05-bai3-check` dành cho phiên bản nhiều chức năng trước đây, không còn phù hợp với source mới.
 
-## Thao tác chạy thử và chuẩn bị báo cáo
+## Cách đọc code và chạy thử
 
-1. Mở solution trong Visual Studio và bật MDaemon.
-2. F5 → Bài 3 → đăng nhập tài khoản đầy đủ.
-3. Chọn một thư để kiểm tra nội dung.
-4. Mở tab Soạn thư, gửi đến một tài khoản khác đã tạo trên MDaemon.
-5. Kiểm tra thư ở Outlook hoặc đăng xuất/chuyển sang tài khoản nhận trên Bài 3 rồi tải lại.
-6. Thử trả lời và kiểm tra ở tài khoản ban đầu.
-7. Chụp giao diện đăng nhập, danh sách/chi tiết thư và kết quả gửi/nhận cho báo cáo. Không đưa mật khẩu vào ảnh.
+1. Đọc `Bai1.cs`, bắt đầu từ `btn_send_Click` để hiểu gửi SMTP.
+2. Đọc `Bai2.cs`, bắt đầu từ `btn_load_Click` để hiểu nhận IMAP.
+3. Đọc `Bai3.cs`: `SetLoggedIn` → `btn_login_Click` → sự kiện chọn thư → `btn_send_Click` → đăng xuất. Phần nhận/gửi cố ý viết giống hai bài đầu để dễ đối chiếu.
+4. File `.Designer.cs` chỉ thiết lập control và bố cục, chưa cần đọc từng dòng khi học luồng gửi/nhận.
+5. Mở solution, bật MDaemon, F5 và chọn bài cần chạy.
+6. Với Bài 3: đăng nhập → chọn thư ở tab Hộp thư đến → chuyển tab Gửi thư → nhập người nhận/tiêu đề/nội dung → Gửi thư.
+7. Kiểm tra thư bằng Outlook hoặc đăng xuất và đăng nhập tài khoản nhận. Nút Tải lại cập nhật Inbox.
 
-Yêu cầu cuối PDF là nộp source code và báo cáo tóm lược với ảnh chụp/mô tả từng bài. Tên file nộp và cách chia nhóm nên theo hướng dẫn hiện tại của lớp; tài liệu PDF gốc dùng mẫu từ năm học cũ.
+Chưa tạo báo cáo hoặc đóng gói bài nộp. PDF yêu cầu source code và báo cáo tóm lược với ảnh chụp/mô tả từng bài; tên bài nộp theo hướng dẫn hiện tại của lớp. Khi chụp ảnh, không để lộ mật khẩu.
