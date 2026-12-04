@@ -27,7 +27,6 @@ namespace Lab05_25521049
             tabs.Enabled = loggedIn;
         }
 
-        // Nhận thư giống Bài 2; nút này cũng dùng để tải lại hộp thư.
         private async void btn_login_Click(object sender, EventArgs e)
         {
             if (string.IsNullOrWhiteSpace(tb_email.Text) || tb_password.Text == "")
@@ -59,7 +58,6 @@ namespace Lab05_25521049
                             item.SubItems.Add(message.From.ToString());
                             item.SubItems.Add(message.Date.ToLocalTime().ToString("dd/MM/yyyy HH:mm"));
 
-                            // Tag giữ nội dung để hiển thị khi chọn dòng.
                             string body = message.TextBody;
                             if (body == null && message.HtmlBody != null)
                                 body = new HtmlToText().Convert(message.HtmlBody);
@@ -95,7 +93,6 @@ namespace Lab05_25521049
                 rtb_preview.Text = (string)lv_mail.SelectedItems[0].Tag;
         }
 
-        // Gửi thư bằng System.Net.Mail giống Bài 1.
         private async void btn_send_Click(object sender, EventArgs e)
         {
             if (string.IsNullOrWhiteSpace(tb_to.Text) ||

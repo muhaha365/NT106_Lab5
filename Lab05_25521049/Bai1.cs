@@ -51,18 +51,15 @@ namespace Lab05_25521049
                 using (MailMessage message = new MailMessage())
                 using (SmtpClient smtpClient = new SmtpClient("127.0.0.1", 25))
                 {
-                    // Nội dung email.
                     message.From = fromAddress;
                     message.To.Add(toAddress);
                     message.Subject = subject;
                     message.Body = body;
 
-                    // Gửi văn bản thường; UTF-8 hỗ trợ tiếng Việt.
                     message.IsBodyHtml = false;
                     message.SubjectEncoding = Encoding.UTF8;
                     message.BodyEncoding = Encoding.UTF8;
 
-                    // Cấu hình MDaemon cho bài lab trên cùng máy.
                     smtpClient.DeliveryMethod = SmtpDeliveryMethod.Network;
                     smtpClient.EnableSsl = false;
                     smtpClient.UseDefaultCredentials = false;
@@ -71,7 +68,6 @@ namespace Lab05_25521049
                         password
                     );
 
-                    // Chờ gửi hoàn tất mà không làm đứng giao diện.
                     await smtpClient.SendMailAsync(message);
                 }
 
